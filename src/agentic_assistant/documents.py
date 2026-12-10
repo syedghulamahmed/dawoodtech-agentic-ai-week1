@@ -88,7 +88,10 @@ def chunk_text(text: str, chunk_size: int = 900, overlap: int = 120) -> list[str
 
 
 def _section_at(text: str, position: int) -> str:
-    headings = list(_HEADING.finditer(text, 0, max(position, 0) + 1))
+    # Search the full page, then select only headings that begin before this chunk.
+    # Limiting the regex end position to the chunk start would truncate the heading
+    # itself and incorrectly label the first chunk as Unsectioned.
+    headings = [match for match in _HEADING.finditer(text) if match.start() <= max(position, 0)]
     if not headings:
         return "Unsectioned"
     return headings[-1].group(1).strip()[:160] or "Unsectioned"
