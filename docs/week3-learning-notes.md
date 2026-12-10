@@ -53,7 +53,7 @@ The former Week 2 RAG flow performed one search before model generation. Week 3 
 
 ## Evaluation procedure
 
-Run `uv run python scripts/run_week3_eval.py` after configuring Gemini and indexing the sample documents. The script executes all 15 questions and writes actual search counts, citations, returned sources, refusal state, and answer text to `eval/week3-results.csv`. Read each answer and fill the review-notes column yourself. The CSV is deliberately blank until real provider calls are executed; do not claim measured accuracy from the question design alone.
+Run `uv run python scripts/run_week3_eval.py` after configuring Gemini and indexing the sample documents. Each of the ten multi-hop questions explicitly asks for two sequential searches against distinct source filters; the five unanswerable questions require a refusal. The script writes the minimum required search count, actual search count, whether the minimum was met, the query/tool trace, citations, returned sources, refusal state, and answer text to `eval/week3-results.csv`. Read each answer and fill the review-notes column yourself. The CSV is deliberately blank until real provider calls are executed; do not claim measured accuracy from the question design alone.
 
 
 ## Retrieval metadata filters
