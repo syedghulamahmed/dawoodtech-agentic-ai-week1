@@ -161,3 +161,20 @@ def test_mcp_server_exposes_required_tools_and_executes_notes(tmp_path):
 
     import asyncio
     asyncio.run(run_client())
+
+
+def test_agent_suppresses_duplicate_search_calls(tmp_path):
+    first = SimpleNamespace(content=None, tool_calls=[
+        tool_call("c1", "search_docs", {"query": "same evidence query"}),
+    ])
+    duplicate = SimpleNamespace(content=None, tool_calls=[
+        tool_call("c2", "search_docs", {"query": "same evidence query"}),
+    ])
+    final = SimpleNamespace(
+        content='{"answer":"Evidence supports this answer.","citations":["D1"],"refused":false}',
+        tool_calls=[],
+    )
+    agent, index, _, _ = assistant(tmp_path, [first, duplicate, final])
+    result = agent.ask("Find the same evidence twice.")
+    assert result.search_count == 1
+    assert len(index.queries) == 1
