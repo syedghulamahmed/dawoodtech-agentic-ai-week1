@@ -10,9 +10,7 @@ from typing import Any
 from mcp.server import MCPServer
 
 from .config import load_settings
-from .documents import load_and_chunk
 from .embeddings import GeminiEmbeddings
-from .memory import UserMemoryStore
 from .mcp_notes import MCPNotesStore
 from .vector_store import ChromaIndex
 
@@ -137,6 +135,7 @@ def main() -> None:
             transport="streamable-http",
             host=os.getenv("MCP_HOST", "127.0.0.1"),
             port=int(os.getenv("MCP_PORT", "8000")),
+            stateless_http=True,
         )
     else:
         mcp.run()
