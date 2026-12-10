@@ -75,6 +75,23 @@ def _message_dict(message: Any) -> dict[str, Any]:
         return message.model_dump(exclude_none=True)
     if isinstance(message, dict):
         return message
+    calls = getattr(message, "tool_calls", None) or []
+    if calls:
+        return {
+            "role": "assistant",
+            "content": getattr(message, "content", None),
+            "tool_calls": [
+                {
+                    "id": call.id,
+                    "type": "function",
+                    "function": {
+                        "name": call.function.name,
+                        "arguments": call.function.arguments or "{}",
+                    },
+                }
+                for call in calls
+            ],
+        }
     raise TypeError("Unsupported assistant message returned by the model provider.")
 
 
