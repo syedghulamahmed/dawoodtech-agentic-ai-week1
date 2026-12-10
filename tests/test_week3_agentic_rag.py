@@ -197,7 +197,7 @@ def test_document_chunks_include_section_and_ingestion_date_metadata():
     assert len(chunks) >= 2
     first = chunks[0].metadata
     assert first["section"] == "Overview"
-    assert first["ingested_on"][:4] == "2026"
+    assert len(first["ingested_on"]) == 10
     assert isinstance(first["ingested_at"], int)
     assert any(item.metadata["section"] == "Retrieval" for item in chunks)
 
