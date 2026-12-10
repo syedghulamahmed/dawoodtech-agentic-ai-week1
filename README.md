@@ -612,7 +612,7 @@ The ten multi-hop prompts and five unanswerable prompts are in [eval/week3-quest
 uv run python scripts/run_week3_eval.py
 ```
 
-The script writes actual search counts, citation IDs, returned sources, refusal states, and answer text to [eval/week3-results.csv](eval/week3-results.csv). Read every answer and complete the review-notes column yourself. It deliberately does not award an automatic correctness score. Do not fill the results table with estimated or simulated outcomes.
+The ten multi-hop prompts each request two sequential searches with distinct source filters; the five unanswerable prompts require a refusal. The script records minimum required searches, actual search count, whether the minimum was met, the tool/query trace, citations, returned sources, refusal states, and answer text in [eval/week3-results.csv](eval/week3-results.csv). Read every answer and complete the review-notes column yourself. It deliberately does not award an automatic correctness score. Do not fill the results table with estimated or simulated outcomes.
 
 Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary, and the three selected 2026-07-28 MCP changes are in [docs/week3-learning-notes.md](docs/week3-learning-notes.md).
 
