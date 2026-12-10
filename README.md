@@ -534,7 +534,7 @@ The terminal reports actual tool calls, search count, and source IDs.
 The Inspector uses a local stdio subprocess; it does not require a publicly hosted URL.
 
 ```powershell
-uv run mcp dev src/agentic_assistant/mcp_server.py --with-editable .
+uv run mcp dev src/agentic_assistant/mcp_server.py
 ```
 
 Open the Inspector URL printed in the terminal. Verify each tool:
