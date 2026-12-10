@@ -273,21 +273,33 @@ class AgenticRAGAssistant:
         try:
             if name == "search_docs":
                 args = SearchDocsArgs.model_validate_json(raw_arguments or "{}")
-                result = self._search_docs(raw_arguments, sources)
                 query = args.query
-            elif name == "search_wikipedia":
-                args = SearchQueryArgs.model_validate_json(raw_arguments or "{}")
-                result = self._search_wikipedia(raw_arguments, sources)
-                query = args.query
+                identity = (name, query.casefold(), (args.source or "").casefold())
             else:
                 args = SearchQueryArgs.model_validate_json(raw_arguments or "{}")
-                result = self._search_memory(raw_arguments, user_id, sources)
                 query = args.query
-            searches.append({"tool": name, "query": query, "results": result.get("count", 0)})
+                identity = (name, query.casefold(), "")
+            if any(
+                (item["tool"], item["query"].casefold(), item.get("source", "").casefold()) == identity
+                for item in searches
+            ):
+                return {"error": "Duplicate search suppressed.", "query": query}
+            if name == "search_docs":
+                result = self._search_docs(raw_arguments, sources)
+            elif name == "search_wikipedia":
+                result = self._search_wikipedia(raw_arguments, sources)
+            else:
+                result = self._search_memory(raw_arguments, user_id, sources)
+            searches.append({
+                "tool": name,
+                "query": query,
+                "source": args.source if name == "search_docs" else "",
+                "results": result.get("count", 0),
+            })
             return result
         except ValidationError as exc:
             return {"error": "Invalid search arguments.", "details": exc.errors(include_url=False)}
-        except (ValueError, httpx.HTTPError, KeyError, TypeError) as exc:
+        except Exception as exc:
             return {"error": "Search failed.", "error_type": type(exc).__name__}
 
     @staticmethod
