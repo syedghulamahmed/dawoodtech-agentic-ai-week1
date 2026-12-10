@@ -187,8 +187,8 @@ def test_agent_suppresses_duplicate_search_calls(tmp_path):
 
 def test_document_chunks_include_section_and_ingestion_date_metadata():
     page = DocumentPage(
-        "# Overview\\nThe first section has a short description.\\n"
-        "## Retrieval\\nThe retrieval section describes source filters and citations.",
+        "# Overview\nThe first section has a short description.\n"
+        "## Retrieval\nThe retrieval section describes source filters and citations.",
         "guide.md",
         "examples/docs/guide.md",
         1,
