@@ -297,7 +297,7 @@ class AgenticRAGAssistant:
                 query = args.query
                 identity = (name, query.casefold(), "")
             if any(
-                (item["tool"], item["query"].casefold(), item.get("source", "").casefold()) == identity
+                (item["tool"], item["query"].casefold(), str(item.get("source") or "").casefold()) == identity
                 for item in searches
             ):
                 return {"error": "Duplicate search suppressed.", "query": query}
