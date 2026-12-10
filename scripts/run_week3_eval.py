@@ -21,7 +21,10 @@ RESULTS = ROOT / "eval" / "week3-results.csv"
 FIELDS = [
     "id",
     "type",
+    "minimum_searches",
     "search_count",
+    "meets_search_minimum",
+    "search_trace",
     "expected_sources",
     "returned_sources",
     "citations",
@@ -66,10 +69,20 @@ def main() -> None:
                     label = source.get("source") or source.get("title") or source.get("kind")
                     if label and label not in returned:
                         returned.append(str(label))
+                minimum = int(item.get("minimum_searches") or 1)
+                search_trace = " | ".join(
+                    f'{entry["tool"]}: {entry["query"]}'
+                    + (f' [source={entry["source"]}]' if entry.get("source") else "")
+                    + f' [results={entry["results"]}]'
+                    for entry in result.searches
+                )
                 rows.append({
                     "id": item["id"],
                     "type": item["type"],
+                    "minimum_searches": minimum,
                     "search_count": result.search_count,
+                    "meets_search_minimum": str(result.search_count >= minimum).lower(),
+                    "search_trace": search_trace,
                     "expected_sources": item["expected_sources"],
                     "returned_sources": ";".join(returned),
                     "citations": ";".join(result.answer.citations),
@@ -78,14 +91,18 @@ def main() -> None:
                     "review_notes": "MANUAL REVIEW REQUIRED",
                 })
                 print(
-                    f'{item["id"]}: searches={result.search_count}, '
+                    f'{item["id"]}: searches={result.search_count}/{minimum} minimum, '
+                    f'minimum_met={result.search_count >= minimum}, '
                     f'refused={result.answer.refused}, citations={result.answer.citations}'
                 )
             except Exception as exc:
                 rows.append({
                     "id": item["id"],
                     "type": item["type"],
+                    "minimum_searches": item.get("minimum_searches", ""),
                     "search_count": "",
+                    "meets_search_minimum": "",
+                    "search_trace": "",
                     "expected_sources": item["expected_sources"],
                     "returned_sources": "",
                     "citations": "",
