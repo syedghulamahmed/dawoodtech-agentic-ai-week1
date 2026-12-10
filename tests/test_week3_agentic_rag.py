@@ -5,9 +5,11 @@ import json
 from types import SimpleNamespace
 
 from agentic_assistant.agentic_rag import AgenticRAGAssistant
+from agentic_assistant.documents import DocumentPage, make_chunks
 from agentic_assistant.mcp_notes import MCPNotesStore
 from agentic_assistant.mcp_server import create_mcp_server
 from agentic_assistant.memory import UserMemoryStore
+from agentic_assistant.vector_store import ChromaIndex
 from mcp import Client
 
 
@@ -15,8 +17,10 @@ class FakeIndex:
     def __init__(self):
         self.queries = []
 
-    def search(self, query, top_k=5, source=None):
+    def search(self, query, top_k=5, source=None, date_from=None, date_to=None, section=None):
         self.queries.append((query, top_k, source))
+        if "fail" in query.lower():
+            raise RuntimeError("simulated upstream failure")
         if "unknown" in query.lower():
             return []
         item = {
@@ -178,3 +182,77 @@ def test_agent_suppresses_duplicate_search_calls(tmp_path):
     result = agent.ask("Find the same evidence twice.")
     assert result.search_count == 1
     assert len(index.queries) == 1
+
+
+
+def test_document_chunks_include_section_and_ingestion_date_metadata():
+    page = DocumentPage(
+        "# Overview\\nThe first section has a short description.\\n"
+        "## Retrieval\\nThe retrieval section describes source filters and citations.",
+        "guide.md",
+        "examples/docs/guide.md",
+        1,
+    )
+    chunks = make_chunks([page], chunk_size=100, overlap=10)
+    assert len(chunks) >= 2
+    first = chunks[0].metadata
+    assert first["section"] == "Overview"
+    assert first["ingested_on"][:4] == "2026"
+    assert isinstance(first["ingested_at"], int)
+    assert any(item.metadata["section"] == "Retrieval" for item in chunks)
+
+
+def test_chroma_search_builds_source_section_and_date_filters(tmp_path):
+    class Collection:
+        def __init__(self):
+            self.kwargs = None
+
+        def count(self):
+            return 3
+
+        def query(self, **kwargs):
+            self.kwargs = kwargs
+            return {"ids": [[]], "documents": [[]], "metadatas": [[]], "distances": [[]]}
+
+    class ChromaClient:
+        def __init__(self):
+            self.collection = Collection()
+
+        def get_or_create_collection(self, **kwargs):
+            return self.collection
+
+    class Embedder:
+        def embed(self, texts, task_type="RETRIEVAL_QUERY"):
+            return [[0.1, 0.2, 0.3] for _ in texts]
+
+    client = ChromaClient()
+    index = ChromaIndex(tmp_path / "chroma", Embedder(), client=client)
+    index.search(
+        "retrieval",
+        top_k=3,
+        source="guide.md",
+        date_from="2026-12-01",
+        date_to="2026-12-10",
+        section="Retrieval",
+    )
+    where = client.collection.kwargs["where"]
+    assert where["$and"][0] == {"source": "guide.md"}
+    assert where["$and"][1] == {"section": "Retrieval"}
+    assert where["$and"][2]["ingested_at"]["$gte"] < where["$and"][3]["ingested_at"]["$lt"]
+
+
+def test_failed_search_attempts_still_consume_search_budget(tmp_path):
+    messages = [
+        SimpleNamespace(content=None, tool_calls=[
+            tool_call(f"c{i}", "search_docs", {"query": f"fail query {i}"})
+        ])
+        for i in range(1, 4)
+    ]
+    messages.append(SimpleNamespace(
+        content='{"answer":"The source was unavailable.","citations":[],"refused":true}',
+        tool_calls=[],
+    ))
+    agent, index, _, _ = assistant(tmp_path, messages)
+    result = agent.ask("Find three facts from a source that is temporarily unavailable.")
+    assert result.search_count == 3
+    assert len(index.queries) == 3
