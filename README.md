@@ -457,3 +457,171 @@ All three configurations tied on this test set. The 900-character configuration 
 
 The 20/20 score is the project's evaluation result, not proof of universal answer accuracy. Hit@5 measures whether an expected source is retrieved, not whether every generated answer is complete. The local editable user ID is not authentication; a production multi-user deployment still requires server-side identity binding and appropriate authorization. The 65.2% compaction figure uses the project's cl100k_base-based estimate, not Gemini's authoritative billing token count.
 
+
+
+---
+
+# Week 3 — Agentic RAG and MCP
+
+Week 3 converts the Week 2 fixed retrieval step into a **model-directed retrieval tool loop**, adds a three-search safety budget, and exposes the document collection and notes through an MCP server. This is an extension of the same Week 1–2 project; it does not replace the prior terminal agent or Streamlit RAG interface.
+
+## Week 3 features
+
+- **Agentic retrieval:** the model decides when to call `search_docs`, rewrites vague questions, and can split multi-hop questions into separate evidence searches.
+- **Multiple retrieval sources:** local Chroma documents, Wikipedia search, and the current user's existing SQLite memories.
+- **Hard search budget:** application code permits no more than three successful search calls per answer, regardless of the model's request.
+- **Source-aware filtering:** `search_docs(query, source, k)` supports an exact source filename filter and bounded top-k retrieval.
+- **Grounded citations:** document, Wikipedia, and memory evidence receives citation IDs; the final answer is refused if citations are unknown or factual claims have no citations.
+- **MCP tools:** `search_docs`, `add_note`, and `list_notes`.
+- **MCP resources:** `documents://catalog` and `document://{source}`.
+- **MCP prompt:** `grounded_research`, a reusable multi-hop research prompt.
+- **Transports:** stdio for a local host and Streamable HTTP for a network client.
+- **Automated tests:** fake-provider tests verify multi-hop tool calls, source filtering, citation validation, the three-search cap, note persistence, and in-memory MCP tool calls.
+
+## Week 3 architecture
+
+```mermaid
+flowchart TD
+    U[User question] --> A[Agentic RAG loop]
+    A --> L[Gemini chat model]
+    L -->|select and rewrite search| T{Search tool}
+    T --> D[Chroma document search]
+    T --> W[Wikipedia API]
+    T --> M[User-scoped SQLite memory]
+    D --> O[Tool observation + source ID]
+    W --> O
+    M --> O
+    O --> A
+    A -->|up to 3 successful searches| V[Validate citations]
+    V -->|supported| F[Answer with citations]
+    V -->|unsupported or invalid citation| R[Refusal]
+    H[MCP Host] --> C[MCP Client]
+    C <-->|stdio / Streamable HTTP| S[MCP Server]
+    S --> D
+    S --> N[(SQLite notes)]
+    S --> RC[Document resources]
+    S --> P[Research prompt]
+```
+
+**Important distinction:** Week 2's `DocumentAssistant.ask()` retrieves once before calling the model. Week 3's `AgenticRAGAssistant.ask()` allows the model to request new searches after observing earlier results. The search budget and citation validation are enforced in Python rather than trusted to the model.
+
+## Week 3 setup — Windows PowerShell
+
+Use the existing repository and existing local `.env`. Do not paste or commit the Gemini key.
+
+```powershell
+uv sync --extra dev
+uv run python scripts/ingest_samples.py
+```
+
+The first command installs the official MCP Python SDK v2 and the MCP CLI. The second command indexes the six bundled documents into the existing persistent `.data/chroma` collection. It uses Gemini embeddings and requires the existing private `LLM_API_KEY` in `.env`.
+
+### Run the agentic RAG terminal client
+
+```powershell
+uv run agentic-rag
+```
+
+Try:
+- `How do agent tool calls work, and why validate tool arguments?`
+- `How does chunk overlap preserve context, and how does retrieval reduce prompt size?`
+- `What is the private Gemini API key used by the project owner?` (expected refusal)
+
+The terminal reports actual tool calls, search count, and source IDs.
+
+## MCP Inspector
+
+The Inspector uses a local stdio subprocess; it does not require a publicly hosted URL.
+
+```powershell
+uv run mcp dev src/agentic_assistant/mcp_server.py --with-editable .
+```
+
+Open the Inspector URL printed in the terminal. Verify each tool:
+
+| Tool | Example arguments |
+|---|---|
+| `search_docs` | `{"query":"agent loop tool observation","source":"agent-loop-overview.md","k":3}` |
+| `add_note` | `{"title":"Week 3 Inspector test","content":"MCP tool call succeeded."}` |
+| `list_notes` | `{"limit":5}` |
+
+Also inspect:
+- Resource `documents://catalog`
+- Resource template `document://agent-loop-overview.md`
+- Prompt `grounded_research`
+
+Save the three required tool screenshots in `docs/screenshots/` using:
+`inspector-search-docs.png`, `inspector-add-note.png`, and `inspector-list-notes.png`.
+Screenshots must be captured from your own running Inspector and must not expose the `.env` file or API key.
+
+## Connect to a real MCP host
+
+Example Claude Desktop configuration for Windows. Edit
+`%APPDATA%\\Claude\\claude_desktop_config.json` and replace the directory path with the real absolute path on your computer.
+
+```json
+{
+  "mcpServers": {
+    "dawoodtech-agentic-rag": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "C:\\Users\\YOUR_USER\\Projects\\dawoodtech-agentic-ai-week1",
+        "run",
+        "agentic-rag-mcp"
+      ],
+      "env": {
+        "LLM_PROVIDER": "gemini",
+        "LLM_API_KEY": "YOUR_PRIVATE_GEMINI_API_KEY"
+      }
+    }
+  }
+}
+```
+
+Restart Claude Desktop after saving the file. The server uses the existing `.data/chroma` index and a separate `.data/mcp-notes.db` SQLite database. Keep credentials local; do not commit the host configuration.
+
+For a local HTTP client instead of stdio:
+
+```powershell
+$env:MCP_TRANSPORT = "streamable-http"
+uv run agentic-rag-mcp
+```
+
+In another terminal:
+
+```powershell
+uv run python scripts/mcp_client_smoke_test.py
+```
+
+The Streamable HTTP endpoint is `http://127.0.0.1:8000/mcp`. This local test is not a public deployment.
+
+## Week 3 automated verification
+
+```powershell
+uv run pytest
+uv run ruff check .
+```
+
+The new tests use a fake model response and fake search index, so they do not consume API quota. They verify that the model can request two searches for one multi-hop question, that the application refuses unknown citations, and that a fourth search is blocked. The MCP integration test connects an in-memory SDK client to the server and exercises the required tools.
+
+## Week 3 evaluation — 15 questions
+
+See [eval/week3-questions.md](eval/week3-questions.md) for ten multi-hop prompts and five unanswerable prompts. Record the actual search count, citation IDs, refusal behavior, and review notes in [eval/week3-results.csv](eval/week3-results.csv).
+
+**Do not fill the results table with estimated or simulated outcomes.** The CSV is intentionally blank until the questions are run against a configured live model. Search-count expectations in the question set are guidance, not measured results.
+
+Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary, and the three selected 2026-07-28 MCP changes are in [docs/week3-learning-notes.md](docs/week3-learning-notes.md).
+
+## Week 3 submission status
+
+- [x] Public GitHub branch with agentic RAG, MCP tools/resources/prompt, CLI, and tests.
+- [x] README setup, architecture diagram, example tool calls, and Claude Desktop host configuration.
+- [x] Fifteen-question evaluation set and blank results template.
+- [ ] Run `uv sync --extra dev`, sample ingestion, pytest, and Ruff on the Windows laptop.
+- [ ] Verify all three tools and both resources in MCP Inspector; save three screenshots.
+- [ ] Connect the server to Claude Desktop and capture one real-host interaction.
+- [ ] Run and review all 15 questions with the live provider; populate `eval/week3-results.csv`.
+- [ ] Record a screen demo showing ingestion/search with citations, a multi-hop answer, a refusal, and MCP tools; attach it to TaskDesk.
+
+The code branch and documentation are not proof of local Inspector, host, or live-provider execution. Those evidence items are deliberately left unchecked until completed on the target machine.
