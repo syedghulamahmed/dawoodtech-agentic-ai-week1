@@ -1,6 +1,8 @@
 """Interactive terminal client for the Week 3 agentic RAG assistant."""
 from __future__ import annotations
 
+import os
+
 from .agent import build_client
 from .agentic_rag import AgenticRAGAssistant
 from .config import load_settings
@@ -24,7 +26,7 @@ def main() -> None:
         provider=settings.provider,
         temperature=settings.temperature,
         max_tokens=settings.max_tokens,
-        min_similarity=float(__import__("os").getenv("RAG_MIN_SIMILARITY", "0.35")),
+        min_similarity=float(os.getenv("RAG_MIN_SIMILARITY", "0.35")),
     )
     print("Week 3 Agentic RAG — type 'exit' to quit.")
     print(f"Indexed chunks: {index.count()}")
