@@ -469,8 +469,8 @@ Week 3 converts the Week 2 fixed retrieval step into a **model-directed retrieva
 
 - **Agentic retrieval:** the model decides when to call `search_docs`, rewrites vague questions, and can split multi-hop questions into separate evidence searches.
 - **Multiple retrieval sources:** local Chroma documents, Wikipedia search, and the current user's existing SQLite memories.
-- **Hard search budget:** application code permits no more than three successful search calls per answer, regardless of the model's request.
-- **Source-aware filtering:** `search_docs(query, source, k)` supports an exact source filename filter and bounded top-k retrieval.
+- **Hard search budget:** application code permits no more than three search attempts per answer. Failed upstream calls also consume the budget, and duplicate queries are suppressed.
+- **Source-aware filtering:** `search_docs(query, source, k)` supports exact source filtering and bounded top-k retrieval. The agent's document search also accepts optional inclusive ingestion-date (`date_from`, `date_to`) and exact section filters.
 - **Grounded citations:** document, Wikipedia, and memory evidence receives citation IDs; the final answer is refused if citations are unknown or factual claims have no citations.
 - **MCP tools:** `search_docs`, `add_note`, and `list_notes`.
 - **MCP resources:** `documents://catalog` and `document://{source}`.
@@ -507,14 +507,14 @@ flowchart TD
 
 ## Week 3 setup — Windows PowerShell
 
-Use the existing repository and existing local `.env`. Do not paste or commit the Gemini key.
+Use the existing repository and existing local `.env`. Do not paste or commit the Gemini key. Re-index the six sample documents so the new section and ingestion-date metadata is written to Chroma.
 
 ```powershell
 uv sync --extra dev
 uv run python scripts/ingest_samples.py
 ```
 
-The first command installs the official MCP Python SDK v2 and the MCP CLI. The second command indexes the six bundled documents into the existing persistent `.data/chroma` collection. It uses Gemini embeddings and requires the existing private `LLM_API_KEY` in `.env`.
+The first command installs the official MCP Python SDK v2 and the MCP CLI. The second command indexes the six bundled documents into the existing persistent `.data/chroma` collection, including source, section, page, and ingestion-date metadata. It uses Gemini embeddings and requires the existing private `LLM_API_KEY` in `.env`.
 
 ### Run the agentic RAG terminal client
 
@@ -557,7 +557,7 @@ Screenshots must be captured from your own running Inspector and must not expose
 ## Connect to a real MCP host
 
 Example Claude Desktop configuration for Windows. Edit
-`%APPDATA%\\Claude\\claude_desktop_config.json` and replace the directory path with the real absolute path on your computer.
+`%APPDATA%\\Claude\\claude_desktop_config.json`. This uses the local project path from the current Windows setup; change it only if you moved the repository.
 
 ```json
 {
@@ -566,13 +566,12 @@ Example Claude Desktop configuration for Windows. Edit
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\Users\\YOUR_USER\\Projects\\dawoodtech-agentic-ai-week1",
+        "C:\\Users\\sgacr\\Projects\\dawoodtech-agentic-ai-week1-main",
         "run",
         "agentic-rag-mcp"
       ],
       "env": {
-        "LLM_PROVIDER": "gemini",
-        "LLM_API_KEY": "YOUR_PRIVATE_GEMINI_API_KEY"
+        "LLM_PROVIDER": "gemini"
       }
     }
   }
@@ -607,9 +606,13 @@ The new tests use a fake model response and fake search index, so they do not co
 
 ## Week 3 evaluation — 15 questions
 
-See [eval/week3-questions.md](eval/week3-questions.md) for ten multi-hop prompts and five unanswerable prompts. Record the actual search count, citation IDs, refusal behavior, and review notes in [eval/week3-results.csv](eval/week3-results.csv).
+The ten multi-hop prompts and five unanswerable prompts are in [eval/week3-questions.csv](eval/week3-questions.csv), with a readable explanation in [eval/week3-questions.md](eval/week3-questions.md). Re-index the sample docs and run the configured live model:
 
-**Do not fill the results table with estimated or simulated outcomes.** The CSV is intentionally blank until the questions are run against a configured live model. Search-count expectations in the question set are guidance, not measured results.
+```powershell
+uv run python scripts/run_week3_eval.py
+```
+
+The script writes actual search counts, citation IDs, returned sources, refusal states, and answer text to [eval/week3-results.csv](eval/week3-results.csv). Read every answer and complete the review-notes column yourself. It deliberately does not award an automatic correctness score. Do not fill the results table with estimated or simulated outcomes.
 
 Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary, and the three selected 2026-07-28 MCP changes are in [docs/week3-learning-notes.md](docs/week3-learning-notes.md).
 
