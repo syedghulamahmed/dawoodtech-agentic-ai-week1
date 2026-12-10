@@ -15,8 +15,11 @@ from .memory import UserMemoryStore
 class SearchDocsArgs(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     query: str = Field(min_length=2, max_length=500)
-    source: str | None = Field(default=None, max_length=180)
+    source: str | None = Field(default=None, max_length=180, description="Optional exact document filename.")
     k: int = Field(default=5, ge=1, le=8)
+    date_from: str | None = Field(default=None, description="Optional inclusive ingestion date, YYYY-MM-DD.")
+    date_to: str | None = Field(default=None, description="Optional inclusive ingestion date, YYYY-MM-DD.")
+    section: str | None = Field(default=None, max_length=160, description="Optional exact section heading.")
 
 
 class SearchQueryArgs(BaseModel):
@@ -183,7 +186,14 @@ class AgenticRAGAssistant:
         self, raw: str, sources: dict[str, dict[str, Any]]
     ) -> dict[str, Any]:
         args = SearchDocsArgs.model_validate_json(raw)
-        hits = self.index.search(args.query, args.k, source=args.source)
+        hits = self.index.search(
+            args.query,
+            args.k,
+            source=args.source,
+            date_from=args.date_from,
+            date_to=args.date_to,
+            section=args.section,
+        )
         output = []
         for hit in hits:
             if float(hit.get("similarity", 0.0)) < self.min_similarity:
@@ -291,28 +301,33 @@ class AgenticRAGAssistant:
             if name == "search_docs":
                 args = SearchDocsArgs.model_validate_json(raw_arguments or "{}")
                 query = args.query
-                identity = (name, query.casefold(), (args.source or "").casefold())
+                identity = (
+                    name,
+                    query.casefold(),
+                    json.dumps(args.model_dump(exclude_none=True), sort_keys=True),
+                )
             else:
                 args = SearchQueryArgs.model_validate_json(raw_arguments or "{}")
                 query = args.query
                 identity = (name, query.casefold(), "")
-            if any(
-                (item["tool"], item["query"].casefold(), str(item.get("source") or "").casefold()) == identity
-                for item in searches
-            ):
+            if any(item.get("identity") == identity for item in searches):
                 return {"error": "Duplicate search suppressed.", "query": query}
+            # Count the attempt before I/O so transient errors cannot bypass the search budget.
+            search_entry = {
+                "tool": name,
+                "query": query,
+                "source": args.source if name == "search_docs" else "",
+                "identity": identity,
+                "results": 0,
+            }
+            searches.append(search_entry)
             if name == "search_docs":
                 result = self._search_docs(raw_arguments, sources)
             elif name == "search_wikipedia":
                 result = self._search_wikipedia(raw_arguments, sources)
             else:
                 result = self._search_memory(raw_arguments, user_id, sources)
-            searches.append({
-                "tool": name,
-                "query": query,
-                "source": args.source if name == "search_docs" else "",
-                "results": result.get("count", 0),
-            })
+            search_entry["results"] = result.get("count", 0)
             return result
         except ValidationError as exc:
             return {"error": "Invalid search arguments.", "details": exc.errors(include_url=False)}
