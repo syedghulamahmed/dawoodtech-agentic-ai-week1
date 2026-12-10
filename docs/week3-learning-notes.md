@@ -35,7 +35,7 @@ flowchart LR
 ## MCP specification release 2026-07-28 — three changes
 
 1. **Stateless protocol core:** removes the protocol-level initialize handshake and session ID, making HTTP requests independently routable; applications may still keep state using explicit application IDs.
-2. **Multi Round-Trip Requests (MRTR):** standardizes a way for a server tool to request missing user input/confirmation and have the client retry with responses, without holding a stateful stream open.
+2. **Multi Round-Trip Requests (MRTR):** restructures server-to-client exchanges such as sampling and elicitation into explicit multi-round-trip flows, removing the need to keep a bidirectional stream open for the entire interaction.
 3. **Formal extensions framework:** extensions can add capabilities outside the core; Tasks and MCP Apps are examples of extension-based functionality.
 
 Other changes include header-based routing, cache hints for list results, authorization hardening, and a formal deprecation policy.
@@ -45,12 +45,17 @@ Other changes include header-based routing, cache hints for list results, author
 The former Week 2 RAG flow performed one search before model generation. Week 3 moves retrieval into the model-directed tool loop:
 - rewrite the user's question into a precise search phrase;
 - split multi-hop questions into missing evidence steps;
-- call `search_docs(query, source, k)`, `search_wikipedia(query)`, or user-scoped `search_memory(query)`;
+- call `search_docs(query, source, k)` with optional `date_from`, `date_to`, and `section` filters, `search_wikipedia(query)`, or user-scoped `search_memory(query)`;
 - inspect each observation and decide whether another search is needed;
-- enforce no more than three successful search calls in application code;
+- enforce no more than three search attempts in application code; failed external calls consume the budget and duplicate queries are suppressed;
 - validate all citation IDs against results actually returned by a tool;
 - refuse uncited or unsupported answers.
 
 ## Evaluation procedure
 
-Run all 15 questions in `eval/week3-questions.md`. For every row, record actual search calls, returned citation IDs, refusal status, and a short review note in `eval/week3-results.csv`. The CSV is deliberately blank until real provider calls are executed; do not claim measured accuracy from the question design alone.
+Run `uv run python scripts/run_week3_eval.py` after configuring Gemini and indexing the sample documents. The script executes all 15 questions and writes actual search counts, citations, returned sources, refusal state, and answer text to `eval/week3-results.csv`. Read each answer and fill the review-notes column yourself. The CSV is deliberately blank until real provider calls are executed; do not claim measured accuracy from the question design alone.
+
+
+## Retrieval metadata filters
+
+Each newly ingested chunk stores its source filename, page, chunk number, nearest Markdown heading (or `Unsectioned`), and UTC ingestion timestamp. The Chroma query can combine exact source and section filters with an inclusive date range. The date range is based on ingestion time, not the original file's creation date. Re-run sample ingestion after updating the code so existing Chroma records receive these fields.
