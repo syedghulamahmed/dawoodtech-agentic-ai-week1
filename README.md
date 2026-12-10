@@ -492,7 +492,7 @@ flowchart TD
     W --> O
     M --> O
     O --> A
-    A -->|up to 3 successful searches| V[Validate citations]
+    A -->|up to 3 search attempts| V[Validate citations]
     V -->|supported| F[Answer with citations]
     V -->|unsupported or invalid citation| R[Refusal]
     H[MCP Host] --> C[MCP Client]
