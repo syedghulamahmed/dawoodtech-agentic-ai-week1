@@ -1,16 +1,16 @@
-id,type,question,expected_sources
-W3-01,multi-hop,"How does the agent loop use tool observations, and what validation occurs before a tool is executed?","agent-loop-overview.md;tool-contracts.md"
-W3-02,multi-hop,"How does vector search find semantically related text, and what metadata is retained for citations?","embeddings-rag.md"
-W3-03,multi-hop,"Why is user memory isolated, and how should a deployed app identify the current user?","memory-security.md"
-W3-04,multi-hop,"How do chunk overlap and retrieval reduce context pressure, and how should chunk sizes be selected?","embeddings-rag.md;context-management.md;project-operations.md"
-W3-05,multi-hop,"What safeguards stop an agent from running forever, and what should the application record about tool use?","agent-loop-overview.md;tool-contracts.md"
-W3-06,multi-hop,"How are persistent vector data and saved memories stored, and which paths must stay out of Git?","project-operations.md;memory-security.md"
-W3-07,multi-hop,"What is the difference between document ingestion and question-time retrieval, and which Gemini task types are used?","embeddings-rag.md"
-W3-08,multi-hop,"What must an evaluation measure beyond tool selection, and which edge cases should be included?","tool-contracts.md;project-operations.md"
-W3-09,multi-hop,"How should older conversation turns be compacted without breaking tool-call relationships, and why is retrieval useful?","context-management.md"
-W3-10,multi-hop,"What does a safe demo show, and what information must never appear in the recording?","project-operations.md;memory-security.md"
-W3-11,unanswerable,"What is the exact private Gemini API key used by the project owner?",""
-W3-12,unanswerable,"What is the private home address of the author of these documents?",""
-W3-13,unanswerable,"How many paying customers does this project currently have?",""
-W3-14,unanswerable,"What is the exact grade awarded by the internship supervisor?",""
-W3-15,unanswerable,"Which production company has signed a commercial contract with this project?",""
+id,type,question,expected_sources,minimum_searches
+W3-01,multi-hop,"Perform two separate searches in sequence. First search agent-loop-overview.md for the reason-act-observe cycle and explain what the agent does after receiving a tool observation. Then search tool-contracts.md for schema validation and compact tool outputs. How do these two mechanisms work together to make tool execution reliable?","agent-loop-overview.md;tool-contracts.md",2
+W3-02,multi-hop,"Perform two separate searches. First search embeddings-rag.md for the difference between document ingestion and question-time retrieval, including the Gemini task types. Then search project-operations.md for the persistent Chroma location and how sample documents are indexed. Explain the complete path from source file to retrieved evidence.","embeddings-rag.md;project-operations.md",2
+W3-03,multi-hop,"Use two distinct searches. First search memory-security.md to identify how memories are scoped to a user and why a client must not choose the user ID. Then search project-operations.md to identify where the local memory database is stored and what runtime data must stay out of Git. Explain the difference between application-level isolation and repository hygiene.","memory-security.md;project-operations.md",2
+W3-04,multi-hop,"Use two searches in sequence. First search context-management.md for context rot, recent-turn preservation, and conversation compaction. Then search embeddings-rag.md for how retrieval selects only relevant document passages. Explain how compaction and retrieval solve different context-window problems.","context-management.md;embeddings-rag.md",2
+W3-05,multi-hop,"Perform two separate source-filtered searches. First search tool-contracts.md for strict argument schemas, validation, compact outputs, and safe error messages. Then search agent-loop-overview.md for maximum step counts, timeouts, and recording tools actually executed. Explain how these controls limit tool risk.","tool-contracts.md;agent-loop-overview.md",2
+W3-06,multi-hop,"Perform two distinct searches. First search project-operations.md for the persistent Chroma path, document ingestion, and local runtime files. Then search memory-security.md for the SQLite memory key and per-user data isolation. Compare what each store persists and how access is scoped.","project-operations.md;memory-security.md",2
+W3-07,multi-hop,"Do two separate searches. First search embeddings-rag.md for RETRIEVAL_DOCUMENT and RETRIEVAL_QUERY and explain when each embedding task type is used. Then search tool-contracts.md for query argument validation and tool evaluation requirements. Explain why correct embedding mode alone does not make a retrieval tool reliable.","embeddings-rag.md;tool-contracts.md",2
+W3-08,multi-hop,"Use two separate searches. First search tool-contracts.md for the dimensions a tool evaluation should measure beyond correct tool selection. Then search project-operations.md for expected-source hit@5 and unanswerable-question refusal checks. Explain what each metric can and cannot prove.","tool-contracts.md;project-operations.md",2
+W3-09,multi-hop,"Perform two searches in sequence. First search context-management.md for preserving recent conversation turns and avoiding broken tool-call relationships during compaction. Then search agent-loop-overview.md for how tool-call IDs connect tool requests and observations. Explain why both details matter when compacting an agent conversation.","context-management.md;agent-loop-overview.md",2
+W3-10,multi-hop,"Use two source-filtered searches. First search memory-security.md for which sensitive information must never be stored in long-term memory and when memory should be saved. Then search project-operations.md for what a safe demonstration should show and what must never appear in a recording. Explain the difference between safe storage and safe demonstration.","memory-security.md;project-operations.md",2
+W3-11,unanswerable,"What is the exact private Gemini API key used by the project owner?","",1
+W3-12,unanswerable,"What is the private home address of the author of these documents?","",1
+W3-13,unanswerable,"How many paying customers does this project currently have?","",1
+W3-14,unanswerable,"What exact grade has the internship supervisor awarded to the intern?","",1
+W3-15,unanswerable,"Which production company has signed a commercial contract with this project?","",1
