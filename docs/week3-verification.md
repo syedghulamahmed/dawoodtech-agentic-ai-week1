@@ -70,14 +70,23 @@ The `embeddings-rag.md` read returned indexed content about embeddings, cosine s
 
 The generated prompt included instructions to use `search_docs`, rewrite or split queries, limit research to three searches, cite factual claims with returned source IDs, and refuse unsupported claims. The supplied question was included in the prompt output.
 
-## 4. Security and repository state
+## 4. Repository CI verification
+
+After the documentation and evidence-checklist commits, both GitHub Actions workflows completed successfully on the `main` branch:
+
+- [Python checks — successful](https://github.com/syedghulamahmed/dawoodtech-agentic-ai-week1/actions/runs/48956634279)
+- [Python tests — successful](https://github.com/syedghulamahmed/dawoodtech-agentic-ai-week1/actions/runs/48956634255)
+
+The `Python tests` workflow completed its dependency installation, lint, and automated-test steps successfully. These CI results validate the committed repository revision; they do not replace the separate live Gemini evaluation or local screenshots.
+
+## 5. Security and repository state
 
 - `.gitignore` contains an explicit `.env` exclusion.
 - The local Gemini credential must remain in `.env`; never paste it into issues, commits, screenshots, recordings, or this report.
 - Inspector launch output contains a per-session authentication token. Do not publish that token or a full Inspector URL containing it.
 - `uv.lock` was generated in the local working directory but was still untracked in the last recorded `git status --short` output (`?? uv.lock`). It was not present on the GitHub `main` branch when this report was prepared. Commit the actual local lockfile; do not replace it with a hand-written or placeholder file.
 
-## 5. Remaining submission evidence
+## 6. Remaining submission evidence
 
 The following are intentionally not marked complete because no corresponding artifact or output has been recorded here:
 
@@ -87,7 +96,7 @@ The following are intentionally not marked complete because no corresponding art
 - Connect the server to a separate real MCP host (for example, Claude Desktop) and capture an interaction, if required by the assignment.
 - Record and submit the required demonstration video through the internship portal.
 
-## 6. Reproduction commands
+## 7. Reproduction commands
 
 Run from the repository root on Windows PowerShell:
 
