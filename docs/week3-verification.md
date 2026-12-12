@@ -113,7 +113,7 @@ The targeted retry returned usable model results for all five cases. The script 
 - Earlier successful records for W3-01 through W3-05 and W3-09 through W3-13 were preserved by the `--only` merge behavior.
 - The evaluator does not calculate factual correctness automatically. **All 15 answer texts, expected source coverage, citations, and refusal explanations still require manual review.** No correctness pass score is claimed.
 
-The local `eval/week3-results.csv` contains the accumulated records, but it has not yet been committed. The GitHub copy remains the previous template until the user reviews and pushes the local CSV.
+The populated `eval/week3-results.csv` is committed on `main` and contains all 15 accumulated records with row-level manual review notes. The commit that initially published the evaluation is `ea06db9`; the reviewed CSV content was subsequently updated on GitHub in commit `04e74f5`.
 
 ### API quota note
 
@@ -134,15 +134,14 @@ No factual mismatch requiring an answer rewrite was identified in this source re
 
 ### MCP Inspector screenshot review
 
-Seven genuine Inspector captures were supplied and visually reviewed on 12 December 2026. The set includes the connected server/tool list, successful `search_docs`, `add_note`, and `list_notes` calls, the `documents://catalog` resource, the `document://embeddings-rag.md` resource, and the `grounded_research` prompt. No Inspector authentication token or Gemini API key was visible in the reviewed images. The captures are arranged in a repository-ready ZIP package, but the image files have not yet been committed to GitHub.
+Seven genuine Inspector captures were supplied and visually reviewed on 12 December 2026. The set includes the connected server/tool list, successful `search_docs`, `add_note`, and `list_notes` calls, the `documents://catalog` resource, the `document://embeddings-rag.md` resource, and the `grounded_research` prompt. No Inspector authentication token or Gemini API key was visible in the reviewed images. The seven captures were committed and pushed to `main` by the user in commit `2eb5a3e`. GitHub's repository tree confirms all seven JPEG files are present under `docs/screenshots/`.
 
 ## 7. Remaining submission evidence
 
 The following are still pending:
 
 - Manually review all 15 answers, compare their returned/cited source names against the expected sources, inspect citations and refusal explanations, and add concise review notes in the CSV.
-- Commit and push the reviewed local `eval/week3-results.csv`.
-- Add genuine MCP Inspector screenshots under `docs/screenshots/` (see that folder's README for filenames).
+- Confirm the local working tree is synchronized with GitHub after the documentation and screenshot commits.
 - Connect the server to a separate real MCP host (for example, Claude Desktop) and capture an interaction, if required by the assignment.
 - Record and submit the required Week 3 demonstration video through the internship portal.
 
