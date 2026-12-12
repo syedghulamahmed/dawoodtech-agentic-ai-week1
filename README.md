@@ -627,13 +627,19 @@ The new tests use a fake model response and fake search index, so they do not co
 
 ## Week 3 evaluation — 15 questions
 
-The ten multi-hop prompts and five unanswerable prompts are in [eval/week3-questions.csv](eval/week3-questions.csv), with a readable explanation in [eval/week3-questions.md](eval/week3-questions.md). Re-index the sample docs and run the configured live model:
+The ten multi-hop prompts and five unanswerable prompts are in [eval/week3-questions.csv](eval/week3-questions.csv), with a readable explanation in [eval/week3-questions.md](eval/week3-questions.md). Run the configured live model:
 
 ```powershell
 uv run python scripts/run_week3_eval.py
 ```
 
-The ten multi-hop prompts each request two sequential searches with distinct source filters; the five unanswerable prompts require a refusal. The script records minimum required searches, actual search count, whether the minimum was met, the tool/query trace, citations, returned sources, refusal states, and answer text in [eval/week3-results.csv](eval/week3-results.csv). Read every answer and complete the review-notes column yourself. It deliberately does not award an automatic correctness score. Do not fill the results table with estimated or simulated outcomes.
+The evaluation script pauses 20 seconds between question runs by default. For rate-limited attempts, use `--only` to rerun just the failed question IDs; it merges new rows into the existing CSV and preserves previous results:
+
+```powershell
+uv run python scripts/run_week3_eval.py --only W3-06,W3-07,W3-08,W3-14,W3-15 --delay-seconds 30
+```
+
+Wait for the provider's retry window to recover before starting a retry batch. The ten multi-hop prompts each request two sequential searches with distinct source filters; the five unanswerable prompts require a refusal. The script records minimum required searches, actual search count, whether the minimum was met, the tool/query trace, citations, returned sources, refusal states, and answer text in [eval/week3-results.csv](eval/week3-results.csv). Read every answer and complete the review-notes column yourself. It deliberately does not award an automatic correctness score. Do not fill the results table with estimated or simulated outcomes.
 
 Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary, and the three selected 2026-07-28 MCP changes are in [docs/week3-learning-notes.md](docs/week3-learning-notes.md).
 
