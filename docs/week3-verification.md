@@ -84,19 +84,33 @@ The `Python tests` workflow completed its dependency installation, lint, and aut
 - `.gitignore` contains an explicit `.env` exclusion.
 - The local Gemini credential must remain in `.env`; never paste it into issues, commits, screenshots, recordings, or this report.
 - Inspector launch output contains a per-session authentication token. Do not publish that token or a full Inspector URL containing it.
-- `uv.lock` was generated in the local working directory but was still untracked in the last recorded `git status --short` output (`?? uv.lock`). It was not present on the GitHub `main` branch when this report was prepared. Commit the actual local lockfile; do not replace it with a hand-written or placeholder file.
+- The actual locally generated `uv.lock` was committed and pushed to `main` on 12 December 2026. The resulting commit begins `67819f1`. The user's final `git status` confirmed the branch was up to date with `origin/main` and the working tree was clean.
 
-## 6. Remaining submission evidence
+## 6. Week 3 live evaluation — initial run
 
-The following are intentionally not marked complete because no corresponding artifact or output has been recorded here:
+**Command:** `uv run python scripts/run_week3_eval.py`  
+**Run date:** 12 December 2026 (local Windows PowerShell)
+
+The script wrote 15 actual run records to the local `eval\\week3-results.csv`. The terminal output showed:
+
+- **14 of 15** questions returned model results; **W3-06** failed with Gemini HTTP **503 `UNAVAILABLE`** because the model service reported temporary high demand.
+- All **14 returned runs** reported `minimum_met=True` for their required search counts.
+- W3-01 through W3-05 and W3-07 through W3-10 returned non-refusal answers; W3-11 through W3-15 returned `refused=True`, matching the intended refusal behavior for the five unanswerable questions.
+- Citation IDs were emitted for the nine returned multi-hop answers. The five expected refusals emitted no citations in W3-12 through W3-15; W3-11 included D2 and D3 while still refusing.
+- The evaluator explicitly printed: `Review each answer and source manually; no pass score is fabricated.` No overall correctness score is claimed here.
+
+The failed W3-06 request needs to be retried, and all returned answers, expected source coverage, citations, and refusal explanations still need manual review. The evaluation CSV currently on GitHub remains the blank template; the populated local `eval\\week3-results.csv` must be reviewed and committed from the Windows project directory before it becomes part of the repository evidence.
+
+## 7. Remaining submission evidence
+
+The following are still pending:
 
 - Add the actual Inspector screenshots under `docs/screenshots/` (see that folder's README for filenames).
-- Commit the existing local `uv.lock` file to the repository.
-- Run and review the complete 15-question live Week 3 evaluation using `uv run python scripts/run_week3_eval.py`.
+- Retry W3-06 after the temporary upstream 503 and manually review the full 15-question evaluation, including returned sources and citations; then commit the populated local `eval/week3-results.csv`.
 - Connect the server to a separate real MCP host (for example, Claude Desktop) and capture an interaction, if required by the assignment.
-- Record and submit the required demonstration video through the internship portal.
+- Record and submit the required Week 3 demonstration video through the internship portal.
 
-## 7. Reproduction commands
+## 8. Reproduction commands
 
 Run from the repository root on Windows PowerShell:
 
