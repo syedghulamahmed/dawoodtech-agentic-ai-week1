@@ -99,7 +99,30 @@ The script wrote 15 actual run records to the local `eval\\week3-results.csv`. T
 - Citation IDs were emitted for the nine returned multi-hop answers. The five expected refusals emitted no citations in W3-12 through W3-15; W3-11 included D2 and D3 while still refusing.
 - The evaluator explicitly printed: `Review each answer and source manually; no pass score is fabricated.` No overall correctness score is claimed here.
 
-The failed W3-06 request needs to be retried, and all returned answers, expected source coverage, citations, and refusal explanations still need manual review. The evaluation CSV currently on GitHub remains the blank template; the populated local `eval\\week3-results.csv` must be reviewed and committed from the Windows project directory before it becomes part of the repository evidence.
+## 7. Week 3 live evaluation — second run
+
+The user synchronized the local branch with GitHub, restored the uncommitted evaluation CSV, and reran `uv run python scripts/run_week3_eval.py` on 12 December 2026.
+
+- **10 of 15** questions returned model results.
+- **5 of 15** questions failed with Gemini HTTP **429 `RESOURCE_EXHAUSTED`**. The response identified the Gemini Free Tier `generate_content` requests-per-minute quota for `gemini-3.5-flash-lite`, with a reported limit of 15 requests per minute and retry delays between approximately 21 and 51 seconds.
+- The rate-limited questions were **W3-06, W3-07, W3-08, W3-14, and W3-15**.
+- All **10 successful runs** reported `minimum_met=True`.
+- Seven multi-hop cases returned results: W3-01 through W3-05 and W3-09 through W3-10. Three unanswerable cases returned results and were refused: W3-11 through W3-13.
+- W3-11 and W3-12 included citation IDs even though the final result was marked refused; W3-13 returned no citations. Manually inspect these refusal explanations and retrieved evidence rather than treating the flags alone as proof of correctness.
+- The script overwrote the local CSV with this second run. It still printed that every answer and source requires manual review and that it does not fabricate a pass score.
+
+The rate limit is an API quota response, not a local Git error. Do not repeatedly launch the full 15-question script in quick succession. Wait for the quota window to recover and rerun with controlled pacing or a retry-aware evaluator. The populated local CSV is not yet committed; the copy on GitHub remains the earlier blank template.
+
+## 8. Remaining submission evidence
+
+The following are still pending:
+
+- Add the actual Inspector screenshots under `docs/screenshots/` (see that folder's README for filenames).
+- Complete the live evaluation without quota errors; manually review all 15 answers, expected source coverage, citations, and refusal behavior; then commit the populated `eval/week3-results.csv`.
+- Connect the server to a separate real MCP host (for example, Claude Desktop) and capture an interaction, if required by the assignment.
+- Record and submit the required Week 3 demonstration video through the internship portal.
+
+## 9. Reproduction commands
 
 ## 7. Remaining submission evidence
 
