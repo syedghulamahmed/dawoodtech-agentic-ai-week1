@@ -23,7 +23,7 @@ A progressive Python agent system developed across three phases: a hand-written 
 
 Detailed evidence, commands, scope, and outstanding items: [docs/week3-verification.md](docs/week3-verification.md).
 
-**Still outstanding for submission:** add screenshots captured from the local Inspector; retry the one Week 3 evaluation case that received a temporary Gemini 503 response, manually review all 15 results, and commit the populated evaluation CSV; complete any required separate MCP-host demonstration; and record/submit the Week 3 demo video. The actual local `uv.lock` has now been committed and pushed.
+**Still outstanding for submission:** add screenshots captured from the local Inspector; complete and manually review the 15-question live evaluation without API rate-limit errors, then commit the populated evaluation CSV; complete any required separate MCP-host demonstration; and record/submit the Week 3 demo video. The actual local `uv.lock` has been committed and pushed. The latest evaluation attempt returned 10 usable results; five requests were throttled by Gemini's Free Tier requests-per-minute limit (HTTP 429).
 
 ## Features
 
@@ -649,8 +649,8 @@ Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary
 - [x] MCP catalog and document resource reads returned successfully.
 - [x] `grounded_research` prompt retrieval returned successfully.
 - [x] Commit the actual locally generated `uv.lock` file to `main` (commit `67819f1`).
-- [x] Execute the 15-question live Week 3 evaluation once; 14 requests returned results and W3-06 received a temporary Gemini HTTP 503. The local results file was generated.
-- [ ] Retry W3-06, manually review all 15 answers, source coverage, citations, and refusal behavior, then commit the populated `eval/week3-results.csv`.
+- [x] Execute the 15-question live Week 3 evaluation twice. The first run returned 14 results and one temporary Gemini HTTP 503; the second returned 10 results while five requests (W3-06, W3-07, W3-08, W3-14, W3-15) were throttled by the Gemini Free Tier HTTP 429 requests-per-minute quota.
+- [ ] Rerun failed evaluation cases after the quota window recovers, or use controlled pacing; manually review all 15 answers, expected source coverage, citations, and refusal behavior, then commit the populated `eval/week3-results.csv`.
 - [ ] Capture and add the Inspector screenshots listed in [docs/screenshots/README.md](docs/screenshots/README.md).
 - [ ] Connect the server to a separate real MCP host and capture an interaction, if required by the assignment.
 - [ ] Record the Week 3 demonstration and attach it to TaskDesk.
