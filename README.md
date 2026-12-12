@@ -23,7 +23,7 @@ A progressive Python agent system developed across three phases: a hand-written 
 
 Detailed evidence, commands, scope, and outstanding items: [docs/week3-verification.md](docs/week3-verification.md).
 
-**Still outstanding for submission:** add screenshots captured from the local Inspector; complete any required separate MCP-host demonstration; and record/submit the Week 3 demo video. The actual `uv.lock` and populated evaluation CSV are committed. All 15 evaluation answers have been checked against their expected source documents; ten multi-hop answers are source-supported and five unanswerable questions were appropriately refused. Row-level qualitative review notes are in `eval/week3-results.csv` and the verification report. No numeric correctness score is fabricated.
+**Still outstanding for submission:** add the supplied seven MCP Inspector screenshots to `docs/screenshots/` and push them; complete any required separate MCP-host demonstration; and record/submit the Week 3 demo video. The actual `uv.lock` and populated evaluation CSV are committed. All 15 evaluation answers have been checked against their expected source documents; ten multi-hop answers are source-supported and five unanswerable questions were appropriately refused. Row-level qualitative review notes are in `eval/week3-results.csv` and the verification report. No numeric correctness score is fabricated.
 
 ## Features
 
@@ -657,7 +657,7 @@ Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary
 - [x] Commit the actual locally generated `uv.lock` file to `main` (commit `67819f1`).
 - [x] Obtain results for all 15 live Week 3 evaluation questions using a paced targeted retry; all ten multi-hop questions met the two-search minimum and all five unanswerable questions were refused.
 - [x] Manually review all 15 answers against their expected source documents; add row-level review notes and publish the populated `eval/week3-results.csv`.
-- [ ] Capture and add the Inspector screenshots listed in [docs/screenshots/README.md](docs/screenshots/README.md).
+- [ ] Add and commit the seven reviewed MCP Inspector JPEG captures listed in [docs/screenshots/README.md](docs/screenshots/README.md); the prepared package preserves the `docs/screenshots/` folder structure.
 - [ ] Connect the server to a separate real MCP host and capture an interaction, if required by the assignment.
 - [ ] Record the Week 3 demonstration and attach it to TaskDesk.
 
