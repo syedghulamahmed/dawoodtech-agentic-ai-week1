@@ -1,15 +1,23 @@
 # MCP Inspector evidence screenshots
 
-Save screenshots captured from your own local MCP Inspector session in this directory. Do not create mock screenshots or crop away error messages needed to interpret a result.
+Save genuine screenshots captured from your own local MCP Inspector session in this directory. The supplied screenshot bundle uses JPEG files.
 
-Required evidence:
+## Supplied screenshots
 
-1. `inspector-tools.png` — connected DawoodTech Agentic RAG server and the three discovered tools.
-2. `inspector-search-docs.png` — successful `search_docs` execution with the returned structured output expanded.
-3. `inspector-add-note.png` — successful `add_note` call and its result.
-4. `inspector-list-notes.png` — successful `list_notes` call showing the test note.
-5. `inspector-resources.png` — successful `documents://catalog` and `document://embeddings-rag.md` resource reads.
-6. `inspector-prompt.png` — successful `grounded_research` prompt retrieval.
+1. `inspector-tools.jpg` — connected DawoodTech Agentic RAG server and the three discovered tools.
+2. `inspector-search-docs.jpg` — successful `search_docs` execution with retrieved document output.
+3. `inspector-add-note.jpg` — successful `add_note` call and returned note.
+4. `inspector-list-notes.jpg` — successful `list_notes` call showing saved notes.
+5. `inspector-resources.jpg` — successful `documents://catalog` resource read; the `read_document` resource template is visible.
+6. `inspector-prompt.jpg` — successful `grounded_research` prompt retrieval and generated message.
+
+## One additional resource capture is still required
+
+The supplied resources screenshot does not visibly show the document-template read result. Capture the following separately and save it as:
+
+`inspector-document-resource.jpg`
+
+In MCP Inspector, open Resources, select the `read_document` template, provide `source=embeddings-rag.md`, and read `document://embeddings-rag.md`. The screenshot should show the resulting document text and a successful read.
 
 ## Before committing
 
@@ -17,6 +25,5 @@ Required evidence:
 - Do not expose the Inspector authentication token or full tokenized browser URL.
 - Do not show the contents of `.env`, API keys, personal notes, or private data.
 - Keep enough of the interface visible to identify the selected tool/resource/prompt and successful result.
-- Commit the screenshots only after they have actually been captured.
+- Commit screenshots only after they have actually been captured.
 
-The checklist above documents required artifacts; this folder does not yet contain screenshots unless the image files are added separately.
