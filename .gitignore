@@ -1,5 +1,7 @@
 # Secrets and local environments
 .env
+.env.*
+!.env.example
 .venv/
 
 # Python tooling
