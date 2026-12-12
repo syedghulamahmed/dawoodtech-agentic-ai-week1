@@ -1,8 +1,29 @@
-# Agentic AI Assistant — DawoodTech Weeks 1 & 2
+# Agentic AI Assistant — DawoodTech Weeks 1–3
 
-A provider-switchable Python terminal assistant built around a **hand-written LLM agent loop**. The model selects tools, Python validates and executes them, observations return to the model, and the final response is validated with Pydantic.
+A progressive Python agent system developed across three phases: a hand-written LLM tool-calling assistant (Week 1), document-grounded RAG with persistent Chroma retrieval and user-scoped SQLite memory (Week 2), and model-directed multi-hop Agentic RAG exposed through a Model Context Protocol (MCP) server (Week 3). Gemini powers the live LLM and embedding workflows; Python validates tool arguments, bounds search operations, and checks source citations.
 
 > **Security:** This repository contains no API keys. Put credentials in a local `.env` file. Never commit that file or publish secrets.
+
+
+
+## Current project status — Week 3
+
+**Week 3: Agentic RAG and MCP is implemented and has passed the recorded local functional checks.** The repository includes the agentic retrieval loop, Gemini embeddings, persistent Chroma indexing, source-aware citations/refusals, SQLite memory access, and an MCP server.
+
+| Verified locally on 12 December 2026 | Recorded evidence |
+|---|---|
+| Environment | `uv 0.13.13`; 123 packages installed |
+| Automated tests | `uv run pytest` — **35 passed** |
+| Lint | `uv run ruff check .` — **All checks passed** |
+| Document ingestion | **15 chunks** in the persistent Chroma collection |
+| Agentic RAG CLI | Live Gemini answer; one `search_docs` call; five source chunks returned |
+| MCP tools | `search_docs`, `add_note`, and `list_notes` returned successful Inspector calls |
+| MCP resources | `documents://catalog` and `document://embeddings-rag.md` read successfully |
+| MCP prompt | `grounded_research` returned successfully through `prompts/get` |
+
+Detailed evidence, commands, scope, and outstanding items: [docs/week3-verification.md](docs/week3-verification.md).
+
+**Still outstanding for submission:** commit the actual local `uv.lock`; add screenshots captured from the local Inspector; run and review the full 15-question Week 3 live evaluation; complete any required separate MCP-host demonstration; and record/submit the required demo video. These are not represented as completed.
 
 ## Features
 
@@ -618,13 +639,20 @@ Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary
 
 ## Week 3 submission status
 
-- [x] Public GitHub branch with agentic RAG, MCP tools/resources/prompt, CLI, and tests.
-- [x] README setup, architecture diagram, example tool calls, and Claude Desktop host configuration.
-- [x] Fifteen-question evaluation set and blank results template.
-- [ ] Run `uv sync --extra dev`, sample ingestion, pytest, and Ruff on the Windows laptop.
-- [ ] Verify all three tools and both resources in MCP Inspector; save three screenshots.
-- [ ] Connect the server to Claude Desktop and capture one real-host interaction.
-- [ ] Run and review all 15 questions with the live provider; populate `eval/week3-results.csv`.
-- [ ] Record a screen demo showing ingestion/search with citations, a multi-hop answer, a refusal, and MCP tools; attach it to TaskDesk.
+- [x] Agentic RAG implementation, MCP server, tools, resources, prompt, and CLI are present in the public repository.
+- [x] Windows environment setup completed with `uv sync --extra dev`.
+- [x] Sample ingestion completed; persistent Chroma collection reported 15 chunks.
+- [x] Local automated tests recorded: `uv run pytest` — 35 passed.
+- [x] Local lint recorded: `uv run ruff check .` — all checks passed.
+- [x] Agentic RAG CLI completed a live Gemini question using `search_docs` and returned five source chunks.
+- [x] MCP Inspector connected over local STDIO; all three tools returned successful calls.
+- [x] MCP catalog and document resource reads returned successfully.
+- [x] `grounded_research` prompt retrieval returned successfully.
+- [ ] Commit the actual locally generated `uv.lock` file.
+- [ ] Capture and add the Inspector screenshots listed in [docs/screenshots/README.md](docs/screenshots/README.md).
+- [ ] Run and review the full 15-question live Week 3 evaluation; populate `eval/week3-results.csv`.
+- [ ] Connect the server to a separate real MCP host and capture an interaction, if required by the assignment.
+- [ ] Record the Week 3 demonstration and attach it to TaskDesk.
 
-The code branch and documentation are not proof of local Inspector, host, or live-provider execution. Those evidence items are deliberately left unchecked until completed on the target machine.
+See [docs/week3-verification.md](docs/week3-verification.md) for the date-stamped evidence and exact verification scope.
+
