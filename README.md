@@ -23,7 +23,7 @@ A progressive Python agent system developed across three phases: a hand-written 
 
 Detailed evidence, commands, scope, and outstanding items: [docs/week3-verification.md](docs/week3-verification.md).
 
-**Still outstanding for submission:** manually review the 15 accumulated live evaluation results and commit the reviewed CSV; add screenshots captured from the local Inspector; complete any required separate MCP-host demonstration; and record/submit the Week 3 demo video. The actual local `uv.lock` has been committed and pushed. All 15 evaluation questions now have results: ten multi-hop answers met their two-search minimum, and five unanswerable questions were refused. Two intervening attempts encountered Gemini 503/429 availability and rate-limit errors; the five affected cases subsequently succeeded in a paced, targeted retry. No automatic factual-correctness score is claimed.
+**Still outstanding for submission:** add screenshots captured from the local Inspector; complete any required separate MCP-host demonstration; and record/submit the Week 3 demo video. The actual `uv.lock` and populated evaluation CSV are committed. All 15 evaluation answers have been checked against their expected source documents; ten multi-hop answers are source-supported and five unanswerable questions were appropriately refused. Row-level qualitative review notes are in `eval/week3-results.csv` and the verification report. No numeric correctness score is fabricated.
 
 ## Features
 
@@ -656,7 +656,7 @@ Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary
 - [x] `grounded_research` prompt retrieval returned successfully.
 - [x] Commit the actual locally generated `uv.lock` file to `main` (commit `67819f1`).
 - [x] Obtain results for all 15 live Week 3 evaluation questions using a paced targeted retry; all ten multi-hop questions met the two-search minimum and all five unanswerable questions were refused.
-- [ ] Manually review all 15 answers, expected source coverage, citations, and refusal behavior; add review notes and commit the populated `eval/week3-results.csv`.
+- [x] Manually review all 15 answers against their expected source documents; add row-level review notes and publish the populated `eval/week3-results.csv`.
 - [ ] Capture and add the Inspector screenshots listed in [docs/screenshots/README.md](docs/screenshots/README.md).
 - [ ] Connect the server to a separate real MCP host and capture an interaction, if required by the assignment.
 - [ ] Record the Week 3 demonstration and attach it to TaskDesk.
