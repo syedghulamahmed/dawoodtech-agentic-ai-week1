@@ -111,7 +111,13 @@ The user synchronized the local branch with GitHub, restored the uncommitted eva
 - W3-11 and W3-12 included citation IDs even though the final result was marked refused; W3-13 returned no citations. Manually inspect these refusal explanations and retrieved evidence rather than treating the flags alone as proof of correctness.
 - The script overwrote the local CSV with this second run. It still printed that every answer and source requires manual review and that it does not fabricate a pass score.
 
-The rate limit is an API quota response, not a local Git error. Do not repeatedly launch the full 15-question script in quick succession. Wait for the quota window to recover and rerun with controlled pacing or a retry-aware evaluator. The populated local CSV is not yet committed; the copy on GitHub remains the earlier blank template.
+The rate limit is an API quota response, not a local Git error. Do not repeatedly launch the full 15-question script in quick succession. Wait for the quota window to recover and rerun with controlled pacing or a retry-aware evaluator. The populated local CSV is not yet committed; the copy on GitHub remains the earlier blank template. To make recovery safer, `scripts/run_week3_eval.py` was updated on GitHub to support `--only` question IDs, merge rerun rows into existing results, and pause between question runs (20 seconds by default). After pulling the update and allowing the provider quota window to recover, rerun only the five failed IDs with:
+
+```powershell
+uv run python scripts/run_week3_eval.py --only W3-06,W3-07,W3-08,W3-14,W3-15 --delay-seconds 30
+```
+
+This preserves the ten successful results already present in the local CSV. The retry command should not be started immediately after a 429 response; wait at least the retry interval returned by Gemini, preferably a full minute after the last rate-limit response.
 
 ## 8. Remaining submission evidence
 
