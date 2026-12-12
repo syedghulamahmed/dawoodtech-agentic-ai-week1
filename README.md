@@ -23,7 +23,7 @@ A progressive Python agent system developed across three phases: a hand-written 
 
 Detailed evidence, commands, scope, and outstanding items: [docs/week3-verification.md](docs/week3-verification.md).
 
-**Still outstanding for submission:** commit the actual local `uv.lock`; add screenshots captured from the local Inspector; run and review the full 15-question Week 3 live evaluation; complete any required separate MCP-host demonstration; and record/submit the required demo video. These are not represented as completed.
+**Still outstanding for submission:** add screenshots captured from the local Inspector; retry the one Week 3 evaluation case that received a temporary Gemini 503 response, manually review all 15 results, and commit the populated evaluation CSV; complete any required separate MCP-host demonstration; and record/submit the Week 3 demo video. The actual local `uv.lock` has now been committed and pushed.
 
 ## Features
 
@@ -648,9 +648,10 @@ Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary
 - [x] MCP Inspector connected over local STDIO; all three tools returned successful calls.
 - [x] MCP catalog and document resource reads returned successfully.
 - [x] `grounded_research` prompt retrieval returned successfully.
-- [ ] Commit the actual locally generated `uv.lock` file.
+- [x] Commit the actual locally generated `uv.lock` file to `main` (commit `67819f1`).
+- [x] Execute the 15-question live Week 3 evaluation once; 14 requests returned results and W3-06 received a temporary Gemini HTTP 503. The local results file was generated.
+- [ ] Retry W3-06, manually review all 15 answers, source coverage, citations, and refusal behavior, then commit the populated `eval/week3-results.csv`.
 - [ ] Capture and add the Inspector screenshots listed in [docs/screenshots/README.md](docs/screenshots/README.md).
-- [ ] Run and review the full 15-question live Week 3 evaluation; populate `eval/week3-results.csv`.
 - [ ] Connect the server to a separate real MCP host and capture an interaction, if required by the assignment.
 - [ ] Record the Week 3 demonstration and attach it to TaskDesk.
 
