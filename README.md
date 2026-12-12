@@ -571,9 +571,7 @@ Also inspect:
 - Resource template `document://agent-loop-overview.md`
 - Prompt `grounded_research`
 
-Save the three required tool screenshots in `docs/screenshots/` using:
-`inspector-search-docs.png`, `inspector-add-note.png`, and `inspector-list-notes.png`.
-Screenshots must be captured from your own running Inspector and must not expose the `.env` file or API key.
+Seven genuine Inspector screenshots are committed under [`docs/screenshots/`](docs/screenshots/): `inspector-tools.jpg`, `inspector-search-docs.jpg`, `inspector-add-note.jpg`, `inspector-list-notes.jpg`, `inspector-resources.jpg`, `inspector-document-resource.jpg`, and `inspector-prompt.jpg`. The captures show the connected server, all three tools, successful tool calls, both resource reads, and the `grounded_research` prompt. No Inspector token or Gemini API key is shown.
 
 ## Connect to a real MCP host
 
@@ -657,7 +655,7 @@ Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary
 - [x] Commit the actual locally generated `uv.lock` file to `main` (commit `67819f1`).
 - [x] Obtain results for all 15 live Week 3 evaluation questions using a paced targeted retry; all ten multi-hop questions met the two-search minimum and all five unanswerable questions were refused.
 - [x] Manually review all 15 answers against their expected source documents; add row-level review notes and publish the populated `eval/week3-results.csv`.
-- [ ] Add and commit the seven reviewed MCP Inspector JPEG captures listed in [docs/screenshots/README.md](docs/screenshots/README.md); the prepared package preserves the `docs/screenshots/` folder structure.
+- [x] Capture and commit seven MCP Inspector JPEG screenshots under `docs/screenshots/` (commit `2eb5a3e`).
 - [ ] Connect the server to a separate real MCP host and capture an interaction, if required by the assignment.
 - [ ] Record the Week 3 demonstration and attach it to TaskDesk.
 
