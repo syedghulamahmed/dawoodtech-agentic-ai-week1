@@ -132,6 +132,10 @@ The intervening 429 failures were caused by the Gemini Free Tier generate-conten
 
 No factual mismatch requiring an answer rewrite was identified in this source review. This is a qualitative review, **not a fabricated numeric pass score**. The five refusal answers are appropriately withheld; W3-13 through W3-15 have no citations because the available evidence does not support the requested facts.
 
+### MCP Inspector screenshot review
+
+Seven genuine Inspector captures were supplied and visually reviewed on 12 December 2026. The set includes the connected server/tool list, successful `search_docs`, `add_note`, and `list_notes` calls, the `documents://catalog` resource, the `document://embeddings-rag.md` resource, and the `grounded_research` prompt. No Inspector authentication token or Gemini API key was visible in the reviewed images. The captures are arranged in a repository-ready ZIP package, but the image files have not yet been committed to GitHub.
+
 ## 7. Remaining submission evidence
 
 The following are still pending:
