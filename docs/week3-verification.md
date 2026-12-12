@@ -86,56 +86,46 @@ The `Python tests` workflow completed its dependency installation, lint, and aut
 - Inspector launch output contains a per-session authentication token. Do not publish that token or a full Inspector URL containing it.
 - The actual locally generated `uv.lock` was committed and pushed to `main` on 12 December 2026. The resulting commit begins `67819f1`. The user's final `git status` confirmed the branch was up to date with `origin/main` and the working tree was clean.
 
-## 6. Week 3 live evaluation — initial run
+## 6. Week 3 live evaluation — consolidated results
 
 **Command:** `uv run python scripts/run_week3_eval.py`  
-**Run date:** 12 December 2026 (local Windows PowerShell)
+**Run date:** 12 December 2026 (Windows PowerShell)
 
-The script wrote 15 actual run records to the local `eval\\week3-results.csv`. The terminal output showed:
-
-- **14 of 15** questions returned model results; **W3-06** failed with Gemini HTTP **503 `UNAVAILABLE`** because the model service reported temporary high demand.
-- All **14 returned runs** reported `minimum_met=True` for their required search counts.
-- W3-01 through W3-05 and W3-07 through W3-10 returned non-refusal answers; W3-11 through W3-15 returned `refused=True`, matching the intended refusal behavior for the five unanswerable questions.
-- Citation IDs were emitted for the nine returned multi-hop answers. The five expected refusals emitted no citations in W3-12 through W3-15; W3-11 included D2 and D3 while still refusing.
-- The evaluator explicitly printed: `Review each answer and source manually; no pass score is fabricated.` No overall correctness score is claimed here.
-
-## 7. Week 3 live evaluation — second run
-
-The user synchronized the local branch with GitHub, restored the uncommitted evaluation CSV, and reran `uv run python scripts/run_week3_eval.py` on 12 December 2026.
-
-- **10 of 15** questions returned model results.
-- **5 of 15** questions failed with Gemini HTTP **429 `RESOURCE_EXHAUSTED`**. The response identified the Gemini Free Tier `generate_content` requests-per-minute quota for `gemini-3.5-flash-lite`, with a reported limit of 15 requests per minute and retry delays between approximately 21 and 51 seconds.
-- The rate-limited questions were **W3-06, W3-07, W3-08, W3-14, and W3-15**.
-- All **10 successful runs** reported `minimum_met=True`.
-- Seven multi-hop cases returned results: W3-01 through W3-05 and W3-09 through W3-10. Three unanswerable cases returned results and were refused: W3-11 through W3-13.
-- W3-11 and W3-12 included citation IDs even though the final result was marked refused; W3-13 returned no citations. Manually inspect these refusal explanations and retrieved evidence rather than treating the flags alone as proof of correctness.
-- The script overwrote the local CSV with this second run. It still printed that every answer and source requires manual review and that it does not fabricate a pass score.
-
-The rate limit is an API quota response, not a local Git error. Do not repeatedly launch the full 15-question script in quick succession. Wait for the quota window to recover and rerun with controlled pacing or a retry-aware evaluator. The populated local CSV is not yet committed; the copy on GitHub remains the earlier blank template. To make recovery safer, `scripts/run_week3_eval.py` was updated on GitHub to support `--only` question IDs, merge rerun rows into existing results, and pause between question runs (20 seconds by default). After pulling the update and allowing the provider quota window to recover, rerun only the five failed IDs with:
+The first full run returned 14 results; W3-06 received a temporary Gemini HTTP 503. A second full run encountered the Gemini Free Tier requests-per-minute quota (HTTP 429) on W3-06, W3-07, W3-08, W3-14, and W3-15. The user then synchronized the repository, preserved the existing CSV, and reran only those five IDs using the resumable evaluator:
 
 ```powershell
 uv run python scripts/run_week3_eval.py --only W3-06,W3-07,W3-08,W3-14,W3-15 --delay-seconds 30
 ```
 
-This preserves the ten successful results already present in the local CSV. The retry command should not be started immediately after a 429 response; wait at least the retry interval returned by Gemini, preferably a full minute after the last rate-limit response.
+The targeted retry returned usable model results for all five cases. The script reported **15 accumulated question records** and no API errors in that retry batch.
 
-## 8. Remaining submission evidence
+### Consolidated execution outcome
 
-The following are still pending:
+- **15/15 question records** now contain model results across the successful original runs and targeted retry.
+- **10/10 multi-hop questions** (W3-01 through W3-10) returned non-refusal answers and met their required two-search minimum.
+- **5/5 unanswerable questions** (W3-11 through W3-15) returned `refused=True` and met their minimum search requirement.
+- The five targeted retries reported:
+  - W3-06: 2/2 searches, not refused, citations D1, D2, D4.
+  - W3-07: 2/2 searches, not refused, citations D2, D6, D7.
+  - W3-08: 2/2 searches, not refused, citations D1, D2, D3, D4, D5.
+  - W3-14: 3/1 searches, refused, no citations.
+  - W3-15: 2/1 searches, refused, no citations.
+- Earlier successful records for W3-01 through W3-05 and W3-09 through W3-13 were preserved by the `--only` merge behavior.
+- The evaluator does not calculate factual correctness automatically. **All 15 answer texts, expected source coverage, citations, and refusal explanations still require manual review.** No correctness pass score is claimed.
 
-- Add the actual Inspector screenshots under `docs/screenshots/` (see that folder's README for filenames).
-- Complete the live evaluation without quota errors; manually review all 15 answers, expected source coverage, citations, and refusal behavior; then commit the populated `eval/week3-results.csv`.
-- Connect the server to a separate real MCP host (for example, Claude Desktop) and capture an interaction, if required by the assignment.
-- Record and submit the required Week 3 demonstration video through the internship portal.
+The local `eval/week3-results.csv` contains the accumulated records, but it has not yet been committed. The GitHub copy remains the previous template until the user reviews and pushes the local CSV.
 
-## 9. Reproduction commands
+### API quota note
+
+The intervening 429 failures were caused by the Gemini Free Tier generate-content requests-per-minute limit for `gemini-3.5-flash-lite` (reported limit 15 requests/minute), not by a local repository or Git problem. The evaluation script now supports `--only`, preserves existing CSV rows, and pauses between question runs (20 seconds by default).
 
 ## 7. Remaining submission evidence
 
 The following are still pending:
 
-- Add the actual Inspector screenshots under `docs/screenshots/` (see that folder's README for filenames).
-- Retry W3-06 after the temporary upstream 503 and manually review the full 15-question evaluation, including returned sources and citations; then commit the populated local `eval/week3-results.csv`.
+- Manually review all 15 answers, compare their returned/cited source names against the expected sources, inspect citations and refusal explanations, and add concise review notes in the CSV.
+- Commit and push the reviewed local `eval/week3-results.csv`.
+- Add genuine MCP Inspector screenshots under `docs/screenshots/` (see that folder's README for filenames).
 - Connect the server to a separate real MCP host (for example, Claude Desktop) and capture an interaction, if required by the assignment.
 - Record and submit the required Week 3 demonstration video through the internship portal.
 
@@ -149,6 +139,18 @@ uv run python scripts/ingest_samples.py
 uv run agentic-rag
 uv run pytest
 uv run ruff check .
+```
+
+Run the complete live evaluation with the default inter-question pause:
+
+```powershell
+uv run python scripts/run_week3_eval.py
+```
+
+To retry selected IDs while preserving accumulated rows:
+
+```powershell
+uv run python scripts/run_week3_eval.py --only W3-06,W3-07,W3-08,W3-14,W3-15 --delay-seconds 30
 ```
 
 For MCP Inspector (with Node.js installed):
