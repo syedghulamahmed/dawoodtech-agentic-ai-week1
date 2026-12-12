@@ -23,7 +23,7 @@ A progressive Python agent system developed across three phases: a hand-written 
 
 Detailed evidence, commands, scope, and outstanding items: [docs/week3-verification.md](docs/week3-verification.md).
 
-**Still outstanding for submission:** add screenshots captured from the local Inspector; complete and manually review the 15-question live evaluation without API rate-limit errors, then commit the populated evaluation CSV; complete any required separate MCP-host demonstration; and record/submit the Week 3 demo video. The actual local `uv.lock` has been committed and pushed. The latest evaluation attempt returned 10 usable results; five requests were throttled by Gemini's Free Tier requests-per-minute limit (HTTP 429).
+**Still outstanding for submission:** manually review the 15 accumulated live evaluation results and commit the reviewed CSV; add screenshots captured from the local Inspector; complete any required separate MCP-host demonstration; and record/submit the Week 3 demo video. The actual local `uv.lock` has been committed and pushed. All 15 evaluation questions now have results: ten multi-hop answers met their two-search minimum, and five unanswerable questions were refused. Two intervening attempts encountered Gemini 503/429 availability and rate-limit errors; the five affected cases subsequently succeeded in a paced, targeted retry. No automatic factual-correctness score is claimed.
 
 ## Features
 
@@ -655,8 +655,8 @@ Learning notes, the Host–Client–Server diagram, Contextual Retrieval summary
 - [x] MCP catalog and document resource reads returned successfully.
 - [x] `grounded_research` prompt retrieval returned successfully.
 - [x] Commit the actual locally generated `uv.lock` file to `main` (commit `67819f1`).
-- [x] Execute the 15-question live Week 3 evaluation twice. The first run returned 14 results and one temporary Gemini HTTP 503; the second returned 10 results while five requests (W3-06, W3-07, W3-08, W3-14, W3-15) were throttled by the Gemini Free Tier HTTP 429 requests-per-minute quota.
-- [ ] Rerun failed evaluation cases after the quota window recovers, or use controlled pacing; manually review all 15 answers, expected source coverage, citations, and refusal behavior, then commit the populated `eval/week3-results.csv`.
+- [x] Obtain results for all 15 live Week 3 evaluation questions using a paced targeted retry; all ten multi-hop questions met the two-search minimum and all five unanswerable questions were refused.
+- [ ] Manually review all 15 answers, expected source coverage, citations, and refusal behavior; add review notes and commit the populated `eval/week3-results.csv`.
 - [ ] Capture and add the Inspector screenshots listed in [docs/screenshots/README.md](docs/screenshots/README.md).
 - [ ] Connect the server to a separate real MCP host and capture an interaction, if required by the assignment.
 - [ ] Record the Week 3 demonstration and attach it to TaskDesk.
